@@ -17,6 +17,39 @@ document.querySelectorAll('.nav-links a').forEach(link => {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
+const fightDialog = document.querySelector('.fight-dialog');
+const fightPlayer = fightDialog.querySelector('.fight-player');
+const fightClose = fightDialog.querySelector('.fight-close');
+const fightMessage = fightDialog.querySelector('.fight-playback-message');
+let lastFightTrigger;
+
+document.querySelectorAll('.fight-card').forEach(card => {
+  card.addEventListener('click', () => {
+    lastFightTrigger = card;
+    fightMessage.textContent = '';
+    fightPlayer.src = card.dataset.video;
+    fightPlayer.load();
+    fightDialog.showModal();
+    fightPlayer.play().catch(() => {
+      fightMessage.textContent = 'Playback could not start. Use the video controls to try again.';
+    });
+  });
+});
+
+fightClose.addEventListener('click', () => fightDialog.close());
+
+fightDialog.addEventListener('click', event => {
+  if (event.target === fightDialog) fightDialog.close();
+});
+
+fightDialog.addEventListener('close', () => {
+  fightPlayer.pause();
+  fightPlayer.removeAttribute('src');
+  fightPlayer.load();
+  fightMessage.textContent = '';
+  if (lastFightTrigger) lastFightTrigger.focus();
+});
+
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
